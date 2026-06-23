@@ -1,6 +1,12 @@
 {
   "version": 1,
   "skills": {
+    "ears-gherkin-dev": {
+      "source": "johnstrunk/skills",
+      "sourceType": "github",
+      "skillPath": "ears-gherkin-dev/SKILL.md",
+      "computedHash": "4f2314991fe4c734294c6fc9c5b7f4233e8ff5faf24ae3b465f5d2f1556922ba"
+    },
     "find-docs": {
       "source": "upstash/context7",
       "sourceType": "github",

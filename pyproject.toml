@@ -1,0 +1,40 @@
+[project]
+name = "joycaption-xpu"
+version = "0.1.0"
+description = "JoyCaption CLI with Intel GPU (XPU) support"
+readme = "README.md"
+requires-python = ">=3.10, <3.13"
+dependencies = [
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
+    "transformers>=4.45.0",
+    "accelerate",
+    "pillow",
+    "sentencepiece",
+    "protobuf",
+    "huggingface-hub",
+]
+
+[project.scripts]
+joycaption-cli = "joycaption.cli:main"
+
+[dependency-groups]
+dev = [
+    "behave",
+]
+
+[tool.uv]
+package = true
+environments = ["sys_platform == 'win32'"]
+
+[[tool.uv.index]]
+name = "pytorch-xpu"
+url = "https://download.pytorch.org/whl/xpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-xpu" }
+torchvision = { index = "pytorch-xpu" }
+
+[tool.setuptools]
+packages = ["joycaption"]

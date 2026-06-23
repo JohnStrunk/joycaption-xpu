@@ -1,0 +1,52 @@
+Feature: Image Captioning CLI
+  As a developer training diffusion models
+  I want to automatically caption my images using JoyCaption Beta One
+  So that I can quickly prepare high-quality training datasets with custom/quantized models on my local GPU.
+
+  Rule: The joycaption-cli shall caption an image using JoyCaption Beta One.
+
+    Scenario: Caption a single image
+      Given a valid image file named "test_image.jpg"
+      And the JoyCaption Beta One model is mocked to return "A high-quality photo of a cute kitten"
+      When we run the CLI with input "test_image.jpg"
+      Then the CLI shall exit with code 0
+      And the stdout shall contain "A high-quality photo of a cute kitten"
+      And a caption file "test_image.txt" shall be created adjacent to "test_image.jpg"
+      And the content of "test_image.txt" shall be "A high-quality photo of a cute kitten"
+
+  Rule: When the user specifies a directory, the joycaption-cli shall batch caption all images in the directory.
+
+    Scenario: Batch caption a directory of images
+      Given a directory named "dataset_dir" containing:
+        | filename    |
+        | image1.jpg  |
+        | image2.png  |
+      And the JoyCaption Beta One model is mocked to return "A detailed description"
+      When we run the CLI with input "dataset_dir"
+      Then the CLI shall exit with code 0
+      And caption files "image1.txt" and "image2.txt" shall be created adjacent to their respective images
+      And the content of "image1.txt" shall be "A detailed description"
+      And the content of "image2.txt" shall be "A detailed description"
+
+  Rule: If an input file is not a valid image, then the joycaption-cli shall print an error and skip the file.
+
+    Scenario: Ignore invalid files and continue batch processing
+      Given a directory named "mixed_dir" containing:
+        | filename    | content_type |
+        | image1.jpg  | valid_image  |
+        | notes.txt   | invalid_text |
+      And the JoyCaption Beta One model is mocked to return "A detailed description"
+      When we run the CLI with input "mixed_dir"
+      Then the CLI shall exit with code 0
+      And the stderr shall contain an error message about "notes.txt"
+      And a caption file "image1.txt" shall be created adjacent to "image1.jpg"
+      And no caption file "notes.txt" or "notes.txt.txt" shall be created
+
+  Rule: When the user specifies a custom model ID, the joycaption-cli shall load the model from that ID.
+
+    Scenario: Load a custom quantized model
+      Given a valid image file named "test_image.jpg"
+      And the model loader is configured to spy on the loaded model ID
+      When we run the CLI using model ID "NeoChen1024/llama-joycaption-beta-one-hf-llava-FP8-Dynamic" with input "test_image.jpg"
+      Then the CLI shall exit with code 0
+      And the model loader shall have loaded "NeoChen1024/llama-joycaption-beta-one-hf-llava-FP8-Dynamic"
