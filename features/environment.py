@@ -13,6 +13,7 @@ except ImportError:
 
 import joycaption.model  # noqa: F401
 
+
 def before_scenario(context, scenario):
     # Create a temporary directory for file isolation
     context.temp_dir = tempfile.mkdtemp()
@@ -62,16 +63,10 @@ def before_scenario(context, scenario):
 
     # Mock llama_cpp.Llama for GGUF testing
     context.mock_llama_instance = MagicMock()
+
     def mock_create_chat_completion(messages, **kwargs):
-        return {
-            "choices": [
-                {
-                    "message": {
-                        "content": context.mocked_gguf_caption
-                    }
-                }
-            ]
-        }
+        return {"choices": [{"message": {"content": context.mocked_gguf_caption}}]}
+
     context.mock_llama_instance.create_chat_completion = mock_create_chat_completion
 
     def mock_llama_init(*args, **kwargs):

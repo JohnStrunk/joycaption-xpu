@@ -24,6 +24,7 @@ def caption_image(
     """
     if processor is None:
         import base64
+
         try:
             with open(image_path, "rb") as image_file:
                 base64_image = base64.b64encode(image_file.read()).decode("utf-8")
@@ -33,7 +34,9 @@ def caption_image(
                 mime_type = f"image/{ext[1:]}"
             data_uri = f"data:{mime_type};base64,{base64_image}"
         except Exception as e:
-            sys.stderr.write(f"Error: Failed to read image file '{image_path}': {str(e)}\n")
+            sys.stderr.write(
+                f"Error: Failed to read image file '{image_path}': {str(e)}\n"
+            )
             return None
 
         messages = [
@@ -224,10 +227,15 @@ def main():
 
     if args.gguf_path:
         if not args.mmproj_path:
-            sys.stderr.write("Error: --mmproj-path is required when using --gguf-path.\n")
+            sys.stderr.write(
+                "Error: --mmproj-path is required when using --gguf-path.\n"
+            )
             sys.exit(1)
-        print(f"Loading GGUF model from '{args.gguf_path}' with mmproj '{args.mmproj_path}'...")
+        print(
+            f"Loading GGUF model from '{args.gguf_path}' with mmproj '{args.mmproj_path}'..."
+        )
         from joycaption.model import load_gguf_model
+
         try:
             model = load_gguf_model(
                 gguf_path=args.gguf_path,

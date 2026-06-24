@@ -1,5 +1,6 @@
 import importlib
 
+
 def try_import_package(package_name: str) -> bool:
     """
     Attempts to import the specified package by name.

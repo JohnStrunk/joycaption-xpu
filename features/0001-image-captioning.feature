@@ -67,4 +67,3 @@ Feature: Image Captioning CLI
     Scenario: Verify compressed-tensors dependency is importable
       When we import the package "compressed_tensors"
       Then the import of "compressed_tensors" shall succeed
-
