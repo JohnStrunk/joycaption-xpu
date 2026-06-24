@@ -22,6 +22,43 @@ def caption_image(
     """
     Captions a single PIL image using the loaded model and processor.
     """
+    if processor is None:
+        import base64
+        try:
+            with open(image_path, "rb") as image_file:
+                base64_image = base64.b64encode(image_file.read()).decode("utf-8")
+            ext = os.path.splitext(image_path.lower())[1]
+            mime_type = "image/jpeg"
+            if ext in (".png", ".webp", ".bmp"):
+                mime_type = f"image/{ext[1:]}"
+            data_uri = f"data:{mime_type};base64,{base64_image}"
+        except Exception as e:
+            sys.stderr.write(f"Error: Failed to read image file '{image_path}': {str(e)}\n")
+            return None
+
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": data_uri}},
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ]
+
+        try:
+            response = model.create_chat_completion(
+                messages=messages,
+                temperature=temperature,
+                top_p=top_p,
+                max_tokens=max_new_tokens,
+            )
+            caption = response["choices"][0]["message"]["content"].strip()
+            return caption
+        except Exception as e:
+            sys.stderr.write(f"Error: GGUF inference failed: {str(e)}\n")
+            return None
+
     try:
         image = Image.open(image_path).convert("RGB")
     except Exception as e:
@@ -32,10 +69,7 @@ def caption_image(
     convo = [
         {
             "role": "user",
-            "content": [
-                {"type": "image"},
-                {"type": "text", "text": prompt},
-            ],
+            "content": prompt,
         },
     ]
 
@@ -162,6 +196,14 @@ def main():
         default=True,
         help="Save caption to a .txt file (default: True).",
     )
+    parser.add_argument(
+        "--gguf-path",
+        help="Optional path to local GGUF model file.",
+    )
+    parser.add_argument(
+        "--mmproj-path",
+        help="Optional path to local MMProj file (required when using --gguf-path).",
+    )
 
     args = parser.parse_args()
 
@@ -180,16 +222,33 @@ def main():
             ):
                 sys.stderr.write(f"Error: Skipped invalid non-image file '{item}'\n")
 
-    print(
-        f"Loading model '{args.model_id}' on device '{args.device}' with dtype '{args.dtype}'..."
-    )
-    try:
-        model, processor = load_model_and_processor(
-            model_id=args.model_id, device=args.device, dtype=args.dtype
+    if args.gguf_path:
+        if not args.mmproj_path:
+            sys.stderr.write("Error: --mmproj-path is required when using --gguf-path.\n")
+            sys.exit(1)
+        print(f"Loading GGUF model from '{args.gguf_path}' with mmproj '{args.mmproj_path}'...")
+        from joycaption.model import load_gguf_model
+        try:
+            model = load_gguf_model(
+                gguf_path=args.gguf_path,
+                mmproj_path=args.mmproj_path,
+                device=args.device,
+            )
+            processor = None
+        except Exception as e:
+            sys.stderr.write(f"Error: Failed to load GGUF model: {str(e)}\n")
+            sys.exit(1)
+    else:
+        print(
+            f"Loading model '{args.model_id}' on device '{args.device}' with dtype '{args.dtype}'..."
         )
-    except Exception as e:
-        sys.stderr.write(f"Error: Failed to load model: {str(e)}\n")
-        sys.exit(1)
+        try:
+            model, processor = load_model_and_processor(
+                model_id=args.model_id, device=args.device, dtype=args.dtype
+            )
+        except Exception as e:
+            sys.stderr.write(f"Error: Failed to load model: {str(e)}\n")
+            sys.exit(1)
 
     print(f"Loaded successfully. Captioning {len(image_files)} image(s)...")
 

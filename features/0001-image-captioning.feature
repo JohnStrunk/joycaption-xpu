@@ -50,3 +50,21 @@ Feature: Image Captioning CLI
       When we run the CLI using model ID "NeoChen1024/llama-joycaption-beta-one-hf-llava-FP8-Dynamic" with input "test_image.jpg"
       Then the CLI shall exit with code 0
       And the model loader shall have loaded "NeoChen1024/llama-joycaption-beta-one-hf-llava-FP8-Dynamic"
+
+  Rule: When the user specifies GGUF and MMProj files, the joycaption-cli shall load the GGUF model using llama-cpp-python.
+
+    Scenario: Caption an image using GGUF model
+      Given a valid image file named "test_image.jpg"
+      And the GGUF model loader is mocked to return "A GGUF generated caption"
+      When we run the CLI using GGUF path "model.gguf" and MMProj path "mmproj.gguf" with input "test_image.jpg"
+      Then the CLI shall exit with code 0
+      And the stdout shall contain "A GGUF generated caption"
+      And a caption file "test_image.txt" shall be created adjacent to "test_image.jpg"
+      And the content of "test_image.txt" shall be "A GGUF generated caption"
+
+  Rule: The joycaption package shall include compressed-tensors as a dependency.
+
+    Scenario: Verify compressed-tensors dependency is importable
+      When we import the package "compressed_tensors"
+      Then the import of "compressed_tensors" shall succeed
+

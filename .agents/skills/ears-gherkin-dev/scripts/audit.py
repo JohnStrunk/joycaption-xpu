@@ -598,7 +598,6 @@ def _run_behave_dry_run(features_dir: str) -> dict:
     try:
         result = subprocess.run(
             [
-                "uvx",
                 "behave",
                 "--dry-run",
                 "--format",
