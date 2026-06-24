@@ -67,3 +67,29 @@ Feature: Image Captioning CLI
     Scenario: Verify compressed-tensors dependency is importable
       When we import the package "compressed_tensors"
       Then the import of "compressed_tensors" shall succeed
+
+  Rule: When the user specifies a prompt file, the joycaption-cli shall load the prompt from the specified file.
+
+    Scenario: Caption an image using prompt from a file
+      Given a valid image file named "test_image.jpg"
+      And a text file named "my_prompt.txt" containing "A descriptive prompt from file."
+      And the JoyCaption Beta One model is mocked to return "A cat sitting on a rug"
+      When we run the CLI using prompt file "my_prompt.txt" with input "test_image.jpg"
+      Then the CLI shall exit with code 0
+      And the model or processor shall have been called with prompt "A descriptive prompt from file."
+
+    Scenario: Prompt file overrides the default or explicit prompt
+      Given a valid image file named "test_image.jpg"
+      And a text file named "my_prompt.txt" containing "Prompt from file."
+      And the JoyCaption Beta One model is mocked to return "A cat sitting on a rug"
+      When we run the CLI using prompt "Prompt from CLI" and prompt file "my_prompt.txt" with input "test_image.jpg"
+      Then the CLI shall exit with code 0
+      And the model or processor shall have been called with prompt "Prompt from file."
+
+  Rule: If the specified prompt file does not exist, then the joycaption-cli shall print an error and exit with code 1.
+
+    Scenario: Handle a non-existent prompt file
+      Given a valid image file named "test_image.jpg"
+      When we run the CLI using prompt file "non_existent.txt" with input "test_image.jpg"
+      Then the CLI shall exit with code 1
+      And the stderr shall contain "Error: Prompt file 'non_existent.txt' does not exist."

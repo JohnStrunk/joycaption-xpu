@@ -163,6 +163,10 @@ def main():
         help="Prompt instruction for the captioner.",
     )
     parser.add_argument(
+        "--prompt-file",
+        help="Path to a text file containing the prompt instruction.",
+    )
+    parser.add_argument(
         "--model-id",
         default="fancyfeast/llama-joycaption-beta-one-hf-llava",
         help="Hugging Face repository name or local path of the model.",
@@ -209,6 +213,23 @@ def main():
     )
 
     args = parser.parse_args()
+
+    # Determine prompt (argument or file)
+    prompt = args.prompt
+    if args.prompt_file:
+        if not os.path.exists(args.prompt_file):
+            sys.stderr.write(
+                f"Error: Prompt file '{args.prompt_file}' does not exist.\n"
+            )
+            sys.exit(1)
+        try:
+            with open(args.prompt_file, "r", encoding="utf-8") as f:
+                prompt = f.read().strip()
+        except Exception as e:
+            sys.stderr.write(
+                f"Error: Failed to read prompt file '{args.prompt_file}': {str(e)}\n"
+            )
+            sys.exit(1)
 
     # Get list of images to process
     image_files = get_image_files(args.input)
@@ -265,7 +286,7 @@ def main():
             image_path=image_path,
             model=model,
             processor=processor,
-            prompt=args.prompt,
+            prompt=prompt,
             max_new_tokens=args.max_new_tokens,
             temperature=args.temperature,
             top_p=args.top_p,
