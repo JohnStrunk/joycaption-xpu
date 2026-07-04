@@ -246,6 +246,24 @@ def main():
             ):
                 sys.stderr.write(f"Error: Skipped invalid non-image file '{item}'\n")
 
+    # Filter out images that already have captions
+    to_process = []
+    for image_path in image_files:
+        if args.output_dir:
+            base_name = os.path.splitext(os.path.basename(image_path))[0] + ".txt"
+            out_path = os.path.join(args.output_dir, base_name)
+        else:
+            out_path = os.path.splitext(image_path)[0] + ".txt"
+
+        if os.path.exists(out_path):
+            print(f"Skipping {image_path} (already captioned)")
+        else:
+            to_process.append(image_path)
+
+    if not to_process:
+        print("All images already captioned. Exiting.")
+        sys.exit(0)
+
     if args.gguf_path:
         if not args.mmproj_path:
             sys.stderr.write(
@@ -279,9 +297,9 @@ def main():
             sys.stderr.write(f"Error: Failed to load model: {str(e)}\n")
             sys.exit(1)
 
-    print(f"Loaded successfully. Captioning {len(image_files)} image(s)...")
+    print(f"Loaded successfully. Captioning {len(to_process)} image(s)...")
 
-    for idx, image_path in enumerate(image_files):
+    for idx, image_path in enumerate(to_process):
         caption = caption_image(
             image_path=image_path,
             model=model,
@@ -296,7 +314,7 @@ def main():
             # Already printed error to stderr
             continue
 
-        print(f"\n[Image {idx + 1}/{len(image_files)}]: {image_path}")
+        print(f"\n[Image {idx + 1}/{len(to_process)}]: {image_path}")
         print(caption)
 
         if args.save_txt:

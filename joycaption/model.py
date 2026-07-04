@@ -57,9 +57,7 @@ def load_model_and_processor(model_id: str, device: str, dtype: str):
         )
 
         device_idx = (
-            torch.xpu.current_device()
-            if hasattr(torch.xpu, "current_device")
-            else 0
+            torch.xpu.current_device() if hasattr(torch.xpu, "current_device") else 0
         )
         device_str = f"xpu:{device_idx}"
 
@@ -80,8 +78,7 @@ def load_model_and_processor(model_id: str, device: str, dtype: str):
 
         def custom_vision_forward(*args, **kwargs):
             cpu_args = [
-                arg.to("cpu") if isinstance(arg, torch.Tensor) else arg
-                for arg in args
+                arg.to("cpu") if isinstance(arg, torch.Tensor) else arg for arg in args
             ]
             cpu_kwargs = {
                 k: v.to("cpu") if isinstance(v, torch.Tensor) else v
@@ -96,8 +93,7 @@ def load_model_and_processor(model_id: str, device: str, dtype: str):
 
         def custom_projector_forward(*args, **kwargs):
             cpu_args = [
-                arg.to("cpu") if isinstance(arg, torch.Tensor) else arg
-                for arg in args
+                arg.to("cpu") if isinstance(arg, torch.Tensor) else arg for arg in args
             ]
             cpu_kwargs = {
                 k: v.to("cpu") if isinstance(v, torch.Tensor) else v

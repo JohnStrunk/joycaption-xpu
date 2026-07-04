@@ -93,3 +93,40 @@ Feature: Image Captioning CLI
       When we run the CLI using prompt file "non_existent.txt" with input "test_image.jpg"
       Then the CLI shall exit with code 1
       And the stderr shall contain "Error: Prompt file 'non_existent.txt' does not exist."
+
+  Rule: When the caption file for an image already exists, the joycaption-cli shall skip caption generation for that image.
+
+    Scenario: Skip captioning a single image when caption file already exists
+      Given a valid image file named "test_image.jpg"
+      And a text file named "test_image.txt" containing "An existing caption"
+      And the JoyCaption Beta One model is mocked to return "A new caption"
+      When we run the CLI with input "test_image.jpg"
+      Then the CLI shall exit with code 0
+      And the content of "test_image.txt" shall be "An existing caption"
+      And the model or processor shall not have been called
+
+    Scenario: Skip captioning of already-captioned images during batch processing
+      Given a directory named "batch_dir" containing:
+        | filename    |
+        | image1.jpg  |
+        | image2.png  |
+      And a text file named "batch_dir/image1.txt" containing "Existing caption for image 1"
+      And the JoyCaption Beta One model is mocked to return "A new generated caption"
+      When we run the CLI with input "batch_dir"
+      Then the CLI shall exit with code 0
+      And the content of "image1.txt" shall be "Existing caption for image 1"
+      And a caption file "image2.txt" shall be created adjacent to "image2.png"
+      And the content of "image2.txt" shall be "A new generated caption"
+
+    Scenario: Skip captioning when caption file already exists in specified output directory
+      Given a directory named "batch_dir" containing:
+        | filename    |
+        | image1.jpg  |
+        | image2.png  |
+      And a text file named "out_dir/image1.txt" containing "Output dir existing caption"
+      And the JoyCaption Beta One model is mocked to return "A new generated caption"
+      When we run the CLI using output dir "out_dir" with input "batch_dir"
+      Then the CLI shall exit with code 0
+      And the content of "image1.txt" shall be "Output dir existing caption"
+      And a caption file "image2.txt" shall be created adjacent to "image2.png"
+      And the content of "image2.txt" shall be "A new generated caption"
